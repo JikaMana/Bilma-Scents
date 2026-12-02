@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { usePerfumes } from "../contexts/PerfumeContext";
 import SideBar from "../components/admin/SideBar";
-import Dashboard from "../components/admin/Dahboard";
+import Dashboard from "../components/admin/DashboardOverview";
 import RenderProducts from "../components/admin/RenderProducts";
 import AddProduct from "../components/admin/AddProduct";
 import Orders from "../components/admin/Orders";
@@ -13,8 +13,10 @@ import Customers from "../components/admin/Customers";
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState("dashboard");
-  const { perfumes } = usePerfumes();
-  const [recentOrders, setRecentOrder] = useState([]);
+  const { perfumes, loading: productsLoading } = usePerfumes();
+  const [recentOrders, setRecentOrders] = useState([]);
+  const [customers, setCustomers] = useState([]);
+  const [loadingDashboard, setLoadingDashboard] = useState(true);
 
   const renderPlaceholderPage = (title) => (
     <div className="flex items-center justify-center h-96">
@@ -25,31 +27,52 @@ const AdminDashboard = () => {
     </div>
   );
 
-  const fetchOrders = async () => {
-    try {
-      const querySnapshot = await getDocs(collection(db, "orders"));
-      const orders = [];
+  const fetchDashboardData = useCallback(async () => {
+    setLoadingDashboard(true);
+    const [ordersResult, customersResult] = await Promise.allSettled([
+      getDocs(collection(db, "orders")),
+      getDocs(collection(db, "customers")),
+    ]);
 
-      querySnapshot.forEach((doc) => {
-        orders.push(doc.data());
-        orders.sort((a, b) => b.createdAt?.seconds - a.createdAt?.seconds);
+    if (ordersResult.status === "fulfilled") {
+      const orders = ordersResult.value.docs.map((snapshot) => ({
+        id: snapshot.id,
+        ...snapshot.data(),
+      }));
+      orders.sort((first, second) => {
+        const firstDate = first.createdAt?.toDate?.() || new Date(first.createdAt || 0);
+        const secondDate = second.createdAt?.toDate?.() || new Date(second.createdAt || 0);
+        return secondDate.getTime() - firstDate.getTime();
       });
-      setRecentOrder(orders);
-    } catch (error) {
-      console.log("Error fetching orders:", error);
-      toast.error("Failed to fetch orders. Please try again later.");
-      setRecentOrder([]);
+      setRecentOrders(orders);
+    } else {
+      console.error("Error fetching admin orders:", ordersResult.reason);
+      toast.error("Failed to load orders. Check your admin Firestore access.");
+      setRecentOrders([]);
     }
-  };
+
+    if (customersResult.status === "fulfilled") {
+      setCustomers(customersResult.value.docs.map((snapshot) => ({
+        id: snapshot.id,
+        ...snapshot.data(),
+      })));
+    } else {
+      console.error("Error fetching admin customers:", customersResult.reason);
+      toast.error("Failed to load customer records.");
+      setCustomers([]);
+    }
+
+    setLoadingDashboard(false);
+  }, []);
 
   useEffect(() => {
-    fetchOrders();
-  }, []);
+    fetchDashboardData();
+  }, [fetchDashboardData]);
 
   const renderContent = () => {
     switch (activeTab) {
       case "dashboard":
-        return <Dashboard perfumes={perfumes} recentOrders={recentOrders} />;
+        return <Dashboard perfumes={perfumes} recentOrders={recentOrders} customers={customers} loading={loadingDashboard} productsLoading={productsLoading} onRefresh={fetchDashboardData} />;
       case "products":
         return (
           <RenderProducts perfumes={perfumes} setActiveTab={setActiveTab} />
