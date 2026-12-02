@@ -30,17 +30,37 @@ function App() {
       <CartProvider>
         <WishProvider>
           <OrderProvider>
-            <Toaster position="top-right" offset={100} />
+            <Toaster
+              position="top-right"
+              offset={100}
+            />
             <BrowserRouter>
               <ScrollToTop />
               {/* <TawkWidget /> */}
               <Routes>
-                <Route path="/" element={<RootLayout />}>
-                  <Route index element={<Home />} />
-                  <Route path="store" element={<Store />} />
-                  <Route path="store/:id" element={<ProductDetails />} />
-                  <Route path="contact" element={<Contact />} />
-                  <Route path="cart" element={<CartPage />} />
+                <Route
+                  path="/"
+                  element={<RootLayout />}>
+                  <Route
+                    index
+                    element={<Home />}
+                  />
+                  <Route
+                    path="store"
+                    element={<Store />}
+                  />
+                  <Route
+                    path="store/:id"
+                    element={<ProductDetails />}
+                  />
+                  <Route
+                    path="contact"
+                    element={<Contact />}
+                  />
+                  <Route
+                    path="cart"
+                    element={<CartPage />}
+                  />
                   <Route
                     path="checkout"
                     element={
@@ -66,14 +86,24 @@ function App() {
                     }
                   />
                 </Route>
-                <Route path="/login" element={<AuthLayout />}>
-                  <Route index element={<Login />} />
-                </Route>
-                <Route path="/register" element={<AuthLayout />}>
-                  <Route index element={<Register />} />
+                <Route
+                  path="/login"
+                  element={<AuthLayout />}>
+                  <Route
+                    index
+                    element={<Login />}
+                  />
                 </Route>
                 <Route
-                  path="bilma-secret-admin-dashboard"
+                  path="/register"
+                  element={<AuthLayout />}>
+                  <Route
+                    index
+                    element={<Register />}
+                  />
+                </Route>
+                <Route
+                  path="admin-dashboard"
                   element={
                     <ProtectedAdminRoute>
                       <AdminDashboard />
@@ -81,7 +111,10 @@ function App() {
                   }
                 />
 
-                <Route path="*" element={<NotFound />} />
+                <Route
+                  path="*"
+                  element={<NotFound />}
+                />
               </Routes>
             </BrowserRouter>
           </OrderProvider>

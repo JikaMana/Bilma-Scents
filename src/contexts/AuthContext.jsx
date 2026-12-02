@@ -14,17 +14,17 @@ import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 
 const AuthContext = createContext();
 
+const getInitials = (name) => {
+  const names = name.trim().split(" ");
+  if (names.length === 1) return names[0][0];
+  return `${names[0][0]}${names[1][0]}`.toUpperCase();
+};
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [userId, setUserId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [userRole, setUserRole] = useState(null);
-
-  const getInitials = (name) => {
-    const names = name.trim().split(" ");
-    if (names.length === 1) return names[0][0];
-    return `${names[0][0]}${names[1][0]}`.toUpperCase();
-  };
 
   const createUserInDB = async (currentUser) => {
     const userRef = doc(db, "customers", currentUser.uid);
@@ -39,7 +39,7 @@ export const AuthProvider = ({ children }) => {
         photoURL:
           currentUser.photoURL ||
           `https://ui-avatars.com/api/?name=${getInitials(
-            currentUser.displayName || "A"
+            currentUser.displayName || "A",
           )}`,
         numberOfOrders: 0,
         lastActive: serverTimestamp(),
@@ -50,20 +50,32 @@ export const AuthProvider = ({ children }) => {
   const updateLastActive = async (currentUser) => {
     const userRef = doc(db, "customers", currentUser.uid);
     const userSnap = await getDoc(userRef);
-    if (!userSnap.exists()) {
-      await setDoc(
-        userRef,
-        { ...userSnap.data(), lastActive: serverTimestamp() },
-        { merge: true }
-      );
-    }
+    const customer = userSnap.data() || {};
+    await setDoc(
+      userRef,
+      {
+        name: customer.name || currentUser.displayName || "Customer",
+        email: customer.email || currentUser.email || "",
+        customerId: currentUser.uid,
+        role: customer.role || "user",
+        photoURL:
+          customer.photoURL ||
+          currentUser.photoURL ||
+          `https://ui-avatars.com/api/?name=${getInitials(
+            currentUser.displayName || "A",
+          )}`,
+        numberOfOrders: customer.numberOfOrders || 0,
+        lastActive: serverTimestamp(),
+      },
+      { merge: true },
+    );
   };
 
   const signUp = async (email, password, displayName) => {
     const userCred = await createUserWithEmailAndPassword(
       auth,
       email,
-      password
+      password,
     );
     await updateProfile(userCred.user, { displayName });
     toast.success("Account Created successfully");
@@ -111,7 +123,6 @@ export const AuthProvider = ({ children }) => {
 
           // console.log(userData.role);
           setUserRole(userData.role);
-          await updateLastActive(currUser);
         }
       } else {
         setUserId(null);
@@ -135,11 +146,12 @@ export const AuthProvider = ({ children }) => {
         logOut,
         userRole,
         loading,
-      }}
-    >
+      }}>
       {!loading && children}
     </AuthContext.Provider>
   );
 };
 
+// Context providers and their hooks are intentionally exported together.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);

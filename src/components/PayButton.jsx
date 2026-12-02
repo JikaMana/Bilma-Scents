@@ -1,18 +1,19 @@
-import React from "react";
 import { usePaystackPayment } from "react-paystack";
 
 const PayButton = ({
-  amount,
+  amountKobo,
+  reference,
   email,
   metadata = {},
   onSuccess,
   onClose,
   disabled = false,
+  processing = false,
 }) => {
   const config = {
-    reference: new Date().getTime().toString(),
+    reference,
     email,
-    amount: amount * 100, // Paystack uses kobo
+    amount: amountKobo,
     publicKey: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY,
     metadata,
   };
@@ -21,12 +22,11 @@ const PayButton = ({
 
   return (
     <button
+      type="button"
+      disabled={disabled || processing || !reference || !config.publicKey}
       onClick={() => initializePayment({ onSuccess, onClose })}
-      className={`px-4 py-2 rounded-full bg-[#9c6a24] text-white hover:opacity-80 font-semibold w-full cursor-pointer transition whitespace-nowrap   ${
-        disabled ? "hover:cursor-not-allowed opacity-50" : ""
-      } `}
-    >
-      Pay Now
+      className="w-full rounded-sm bg-[#35291f] px-5 py-4 font-semibold text-white transition hover:bg-[#59452f] disabled:cursor-not-allowed disabled:opacity-45">
+      {processing ? "Verifying payment..." : "Pay securely with Paystack"}
     </button>
   );
 };

@@ -122,7 +122,7 @@ src/
 
 ## 📦 Deployment
 
-- **Vercel, Netlify, or Firebase Hosting** are recommended for deployment.
+- **Vercel** was used for deployment.
 - Ensure all environment variables are set in your deployment platform.
 
 ---

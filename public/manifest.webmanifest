@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Bilma Scents",
+  "short_name": "Bilma",
+  "description": "Discover and shop signature fragrances from Bilma Scents.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f6f2",
+  "theme_color": "#35291f",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
